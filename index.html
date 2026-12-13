@@ -1,0 +1,2638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#050d14">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sonic Player · Reggae">
+<meta name="robots" content="noindex, nofollow">
+<title>Sonic Player · Reggae de Conciencia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-base: #050d14;
+  --bg-card: rgba(10, 26, 40, 0.72);
+  --btn-primary: #00e5a0;
+  --btn-secondary: #1e90ff;
+  --text-main: #e6f7ff;
+  --text-sub: #8ab4cc;
+  --text-muted: #4b708a;
+  --border-line: rgba(0, 229, 160, 0.18);
+  --border-strong: rgba(0, 229, 160, 0.45);
+  --accent-warn: #ffc857;
+  --accent-danger: #ff5e7e;
+  --radius: 18px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --font: 'Outfit', system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg-base);
+  color: var(--text-main);
+  font-family: var(--font);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+input, select {
+  -webkit-user-select: text;
+  user-select: text;
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.wallpaper-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--bg-base);
+  background-size: cover;
+  background-position: center;
+  transition: opacity 0.4s ease;
+}
+
+.wallpaper-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -10%, color-mix(in srgb, var(--btn-primary) 22%, transparent), transparent 70%),
+    radial-gradient(ellipse 75% 50% at 10% 105%, color-mix(in srgb, var(--btn-secondary) 22%, transparent), transparent 65%),
+    linear-gradient(180deg, rgba(5, 13, 20, 0.65) 0%, rgba(5, 13, 20, 0.88) 100%);
+  pointer-events: none;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  height: 100dvh;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* CABECERA */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(var(--safe-t) + 12px) 18px 8px;
+}
+
+.logo-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--btn-primary), var(--btn-secondary));
+  display: grid;
+  place-items: center;
+  color: #041019;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--btn-primary) 40%, transparent);
+  flex-shrink: 0;
+}
+
+.top h1 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.top .sub {
+  font-size: 0.72rem;
+  color: var(--text-sub);
+  font-weight: 400;
+}
+
+.grow { flex: 1; }
+
+.pill {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border-line);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  color: var(--text-sub);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(5, 13, 20, 0.5);
+}
+
+.pill.offline {
+  color: #041019;
+  background: var(--accent-warn);
+  border-color: var(--accent-warn);
+  font-weight: 600;
+}
+
+/* VISTAS */
+.views {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 6px 16px 22px;
+  display: none;
+  scrollbar-width: none;
+}
+
+.view::-webkit-scrollbar { display: none; }
+.view.on { display: block; animation: fadeUp 0.22s ease-out; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius);
+  padding: 15px;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.card + .card { margin-top: 12px; }
+
+.card h2 {
+  font-size: 0.92rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hint {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+  line-height: 1.45;
+}
+
+svg.i {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+svg.i.f { fill: currentColor; stroke: none; }
+
+/* REPRODUCTOR HERO */
+.hero {
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.cover-stage {
+  position: relative;
+  width: 100%;
+  height: 210px;
+  overflow: hidden;
+  background: #03090f;
+}
+
+#wave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.cover-art-wrap {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 112px;
+  height: 112px;
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.35s ease;
+}
+
+.cover-art-wrap.style-vinyl {
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 0 28px rgba(0, 0, 0, 0.8), inset 0 0 0 14px #111;
+}
+
+.cover-art-wrap.style-vinyl.spinning {
+  animation: spinVinyl 12s linear infinite;
+}
+
+.cover-art-wrap.style-glass {
+  border-radius: 20px;
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.cover-art-wrap.style-minimal {
+  width: 84px;
+  height: 84px;
+  top: 12px;
+  border-radius: 14px;
+  opacity: 0.85;
+}
+
+.cover-art-wrap.style-hidden {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.8);
+}
+
+@keyframes spinVinyl {
+  from { transform: translateX(-50%) rotate(0deg); }
+  to { transform: translateX(-50%) rotate(360deg); }
+}
+
+.cover-art-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.viz-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  background: rgba(4, 16, 25, 0.75);
+  border: 1px solid var(--border-line);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.68rem;
+  color: var(--btn-primary);
+  backdrop-filter: blur(6px);
+}
+
+.shield-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  background: rgba(4, 16, 25, 0.75);
+  border: 1px solid var(--border-line);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 0.65rem;
+  color: var(--text-sub);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hero-info { padding: 12px 16px 16px; }
+
+.genre-tag {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--btn-primary);
+  background: color-mix(in srgb, var(--btn-primary) 14%, transparent);
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+}
+
+.t-title {
+  font-size: 1.22rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.t-artist {
+  font-size: 0.78rem;
+  color: var(--text-sub);
+  margin-top: 2px;
+}
+
+.bar {
+  position: relative;
+  height: 28px;
+  margin-top: 10px;
+  cursor: pointer;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+}
+
+.bar .rail {
+  width: 100%;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  position: relative;
+}
+
+.bar .fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--btn-secondary), var(--btn-primary));
+  width: 0;
+}
+
+.bar .knob {
+  position: absolute;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  margin: -7.5px 0 0 -7.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 12px var(--btn-primary);
+  left: 0;
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.cb {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text-sub);
+  position: relative;
+  transition: transform 0.12s, color 0.15s;
+}
+
+.cb:active { transform: scale(0.9); }
+.cb.on { color: var(--btn-primary); }
+
+.cb.nav {
+  width: 52px;
+  height: 52px;
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-line);
+}
+
+.cb.play {
+  width: 68px;
+  height: 68px;
+  color: #041019;
+  background: linear-gradient(135deg, var(--btn-primary), var(--btn-secondary));
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--btn-primary) 40%, transparent);
+}
+
+.cb.play svg { width: 28px; height: 28px; }
+.cb .badge {
+  position: absolute;
+  font-size: 0.58rem;
+  font-weight: 700;
+  margin-top: -18px;
+  margin-left: 20px;
+  color: var(--btn-primary);
+}
+
+.vol {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--text-sub);
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 26px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 17px;
+  height: 17px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--btn-primary);
+  box-shadow: 0 0 10px var(--btn-primary);
+}
+
+.row2 {
+  display: flex;
+  gap: 7px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  min-height: 35px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border-line);
+  font-size: 0.74rem;
+  color: var(--text-sub);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(4, 14, 22, 0.45);
+}
+
+.chip.on {
+  border-color: var(--btn-primary);
+  color: var(--btn-primary);
+  background: color-mix(in srgb, var(--btn-primary) 12%, transparent);
+}
+
+/* CATÁLOGO MENSUAL */
+.month-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.month-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border-line);
+  background: rgba(255, 255, 255, 0.05);
+  display: grid;
+  place-items: center;
+  color: var(--text-main);
+}
+
+.month-select {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: rgba(5, 16, 26, 0.9);
+  color: var(--btn-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.tr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  min-height: 58px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.tr.act {
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--btn-primary) 14%, rgba(10, 26, 40, 0.7));
+}
+
+.tr .n {
+  width: 24px;
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.tr .inf { flex: 1; min-width: 0; }
+.tr .ti {
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tr.act .ti { color: var(--btn-primary); }
+.tr .ar {
+  font-size: 0.72rem;
+  color: var(--text-sub);
+}
+
+.eq-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 15px;
+  width: 18px;
+}
+.eq-bars i {
+  flex: 1;
+  background: var(--btn-primary);
+  border-radius: 2px;
+  animation: bounce 0.75s ease-in-out infinite alternate;
+}
+.eq-bars i:nth-child(2) { animation-delay: 0.2s; }
+.eq-bars i:nth-child(3) { animation-delay: 0.1s; }
+.eq-bars.pausa i { animation-play-state: paused; }
+@keyframes bounce { from { height: 25%; } to { height: 100%; } }
+
+.genre-bar { display:flex; gap:8px; overflow-x:auto; padding:2px 0 12px; scrollbar-width:none; }
+.genre-bar::-webkit-scrollbar { display:none; }
+.genre-bar .chip { flex:0 0 auto; white-space:nowrap; }
+.genre-bar .chip.on { background:var(--btn-primary); color:#04120d; border-color:transparent; font-weight:700; }
+.empty-month {
+  text-align: center;
+  padding: 28px 14px;
+  border: 1px dashed var(--border-line);
+  border-radius: 14px;
+  color: var(--text-sub);
+}
+
+/* ECUALIZADOR PROFESIONAL 10 BANDAS */
+.eq-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  margin: 12px 0 8px;
+  padding: 8px 4px;
+  background: rgba(3, 10, 16, 0.55);
+  border-radius: 14px;
+  border: 1px solid var(--border-line);
+}
+
+.eq-band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.62rem;
+  color: var(--text-sub);
+}
+
+.eq-band input[type=range] {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 24px;
+  height: 115px;
+  flex: none;
+}
+
+.eq-band output {
+  font-size: 0.6rem;
+  color: var(--btn-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.dsp-knobs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.dsp-box {
+  background: rgba(3, 10, 16, 0.45);
+  border: 1px solid var(--border-line);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+
+.dsp-box label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--text-sub);
+  margin-bottom: 2px;
+}
+
+/* JUEGO RÍTMICO DUB DROP */
+.game-wrap {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #030a11;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 310px;
+  touch-action: none;
+}
+
+.game-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: rgba(6, 18, 28, 0.9);
+  border-bottom: 1px solid var(--border-line);
+  font-size: 0.78rem;
+}
+
+.game-hud b { color: var(--btn-primary); font-size: 0.92rem; }
+
+.game-lanes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 8px;
+  background: rgba(6, 18, 28, 0.95);
+}
+
+.lane-btn {
+  height: 54px;
+  border-radius: 12px;
+  border: 1.5px solid var(--lc);
+  background: color-mix(in srgb, var(--lc) 16%, #041019);
+  color: var(--lc);
+  font-weight: 700;
+  font-size: 0.78rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.06s, background 0.06s;
+}
+
+.lane-btn.hit {
+  background: var(--lc);
+  color: #041019;
+  transform: scale(0.94);
+}
+
+/* AVISO LEGAL */
+.legal-line { text-align:center; font-size:0.68rem; color:var(--text-sub); margin:14px 4px 4px; line-height:1.5; }
+.legal-line a { color:var(--btn-primary); text-decoration:underline; cursor:pointer; }
+.legal summary { cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px; font-weight:700; font-size:0.95rem; }
+.legal summary::-webkit-details-marker { display:none; }
+.legal summary::after { content:'▾'; color:var(--btn-primary); transition:transform .2s; }
+.legal[open] summary::after { transform:rotate(180deg); }
+.legal-body { margin-top:12px; font-size:0.78rem; line-height:1.6; color:var(--text-sub); text-align:justify; }
+.legal-body h3 { font-size:0.8rem; color:var(--text-main); margin:14px 0 4px; letter-spacing:.02em; }
+.legal-body p { margin:0 0 6px; }
+.legal-body .sello { margin-top:14px; padding-top:10px; border-top:1px solid var(--border-line); text-align:center; font-size:0.7rem; }
+
+/* QR & ESTADÍSTICAS */
+.qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: #fff;
+  border-radius: 14px;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.qr-box img { width: min(68vw, 270px); height: auto; display: block; border-radius: 6px; image-rendering: pixelated; }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.stat-item {
+  background: rgba(3, 10, 16, 0.5);
+  border: 1px solid var(--border-line);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.stat-item small {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--text-sub);
+}
+
+.stat-item strong {
+  font-size: 1.15rem;
+  color: var(--btn-primary);
+}
+
+/* PANEL INTERNO PRIVADO (ADMIN) */
+.admin-lock {
+  text-align: center;
+  padding: 18px 10px;
+}
+
+.pin-input {
+  width: 140px;
+  height: 44px;
+  text-align: center;
+  font-size: 1.2rem;
+  letter-spacing: 0.3em;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: rgba(3, 10, 16, 0.8);
+  margin: 10px auto;
+  display: block;
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.82rem;
+}
+
+input[type=color] {
+  width: 42px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.btn {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  font-weight: 600;
+  font-size: 0.82rem;
+  color: var(--text-main);
+  background: color-mix(in srgb, var(--btn-primary) 14%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn.main {
+  background: linear-gradient(135deg, var(--btn-primary), var(--btn-secondary));
+  color: #041019;
+  border: 0;
+}
+
+/* NAVEGACIÓN INFERIOR */
+.tabs {
+  display: flex;
+  padding: 6px 6px calc(var(--safe-b) + 8px);
+  background: rgba(4, 12, 20, 0.92);
+  border-top: 1px solid var(--border-line);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.tabs button {
+  flex: 1;
+  min-height: 52px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  border-radius: 12px;
+}
+
+.tabs button.on {
+  color: var(--btn-primary);
+}
+
+.toasts {
+  position: fixed;
+  top: calc(var(--safe-t) + 58px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: grid;
+  gap: 6px;
+  width: min(90vw, 400px);
+  pointer-events: none;
+}
+
+.toast {
+  background: rgba(6, 20, 32, 0.96);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  text-align: center;
+  animation: fadeUp 0.2s ease-out;
+}
+
+.oculto { display: none !important; }
+</style>
+</head>
+<body oncontextmenu="return false;">
+
+<div class="wallpaper-layer" id="wpLayer"></div>
+<div class="wallpaper-overlay"></div>
+
+<!-- ICONOS SVG -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4.2" height="16" rx="1.4"/><rect x="13.8" y="4" width="4.2" height="16" rx="1.4"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 5v14L8.5 12z"/><rect x="5" y="5" width="2.6" height="14" rx="1"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 5v14l10.5-7z"/><rect x="16.4" y="5" width="2.6" height="14" rx="1"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12c2.5-8 4.5-8 6 0s3.5 8 6 0 4-8 8 0"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-eq" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></symbol>
+</svg>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<div class="app">
+  <!-- CABECERA -->
+  <header class="top">
+    <div class="logo-box" id="secretTap" title="Sonic Player">SP</div>
+    <div>
+      <h1>Sonic Player</h1>
+      <div class="sub" id="subtitulo">Reggae de Conciencia · Edición Blindada</div>
+    </div>
+    <span class="grow"></span>
+    <span class="pill" id="pillRed">en línea</span>
+  </header>
+
+  <main class="views">
+    <!-- 1. REPRODUCTOR -->
+    <section class="view on" id="v-player">
+      <div class="card hero">
+        <div class="cover-stage">
+          <div class="shield-badge">
+            <svg class="i" style="width:12px;height:12px"><use href="#i-lock"/></svg> Stream Protegido
+          </div>
+          <button class="viz-badge" id="bVizMode">Ondas Táctiles</button>
+          <div class="cover-art-wrap style-vinyl" id="coverWrap">
+            <img id="coverImg" alt="Carátula" draggable="false">
+          </div>
+          <canvas id="wave"></canvas>
+        </div>
+
+        <div class="hero-info">
+          <span class="genre-tag" id="tGenre">Reggae de Conciencia</span>
+          <div class="t-title" id="tTitle">Selecciona una canción</div>
+          <div class="t-artist" id="tArtist">Catálogo Mensual · Streaming Solo Escucha</div>
+
+          <div class="bar" id="bar" role="slider" tabindex="0" aria-label="Progreso">
+            <div class="rail">
+              <div class="fill" id="fill"></div>
+              <div class="knob" id="knob"></div>
+            </div>
+          </div>
+          <div class="times"><span id="tNow">0:00</span><span id="tDur">0:00</span></div>
+
+          <div class="ctrl">
+            <button class="cb" id="bShuf" aria-label="Aleatorio"><svg class="i"><use href="#i-shuffle"/></svg></button>
+            <button class="cb nav" id="bPrev" aria-label="Anterior"><svg class="i f"><use href="#i-prev"/></svg></button>
+            <button class="cb play" id="bPlay" aria-label="Reproducir"><svg class="i f" id="icPlay"><use href="#i-play"/></svg></button>
+            <button class="cb nav" id="bNext" aria-label="Siguiente"><svg class="i f"><use href="#i-next"/></svg></button>
+            <button class="cb" id="bRep" aria-label="Repetir"><svg class="i"><use href="#i-repeat"/></svg><span class="badge" id="repBadge"></span></button>
+          </div>
+
+          <div class="vol">
+            <svg class="i" style="width:18px;height:18px"><use href="#i-vol"/></svg>
+            <input type="range" id="vol" min="0" max="1" step="0.01" value="0.9" aria-label="Volumen">
+          </div>
+
+          <div class="row2">
+            <button class="chip" id="bSpeed">Vel 1×</button>
+            <button class="chip" id="bSleep">Temporizador: Off</button>
+            <button class="chip" id="bShareQr">Compartir QR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini lista rápida del mes activo -->
+      <div class="card">
+        <h2>
+          <span id="quickMonthTitle">Canciones del mes</span>
+          <button class="chip" onclick="go('catalog')">Ver historial</button>
+        </h2>
+        <div id="quickList"></div>
+      </div>
+      <p class="legal-line">© 2026 EAMR · Todos los derechos reservados · <a id="lnkLegal">Aviso legal</a></p>
+    </section>
+
+    <!-- 2. CATÁLOGO MENSUAL AUTOMÁTICO -->
+    <section class="view" id="v-catalog">
+      <div class="card">
+        <div class="month-header">
+          <div>
+            <h2 style="margin:0" id="catHeading">Canciones del mes</h2>
+            <div class="hint" id="catSub">Cambio automático cada día 1 de mes</div>
+          </div>
+          <div class="month-nav">
+            <button class="month-btn" id="mPrev" title="Mes anterior">◀</button>
+            <select class="month-select" id="mSelect" aria-label="Seleccionar mes"></select>
+            <button class="month-btn" id="mNext" title="Mes siguiente">▶</button>
+          </div>
+        </div>
+        <div class="genre-bar" id="genreBar"></div>
+        <div id="catalogList"></div>
+      </div>
+    </section>
+
+    <!-- 3. ECUALIZADOR PROFESIONAL & DSP -->
+    <section class="view" id="v-eq">
+      <div class="card">
+        <h2>
+          <span>Ecualizador Gráfico 10 Bandas</span>
+          <button class="chip" id="eqReset">Plano</button>
+        </h2>
+        <div class="row2" id="eqPresets" style="margin-top:0"></div>
+        <div class="eq-grid" id="eqSliders"></div>
+
+        <div class="dsp-knobs">
+          <div class="dsp-box">
+            <label><span>Refuerzo Graves (Sub)</span><b id="valBass">0 dB</b></label>
+            <input type="range" id="dspBass" min="0" max="15" step="1" value="0">
+          </div>
+          <div class="dsp-box">
+            <label><span>Brillo / Presencia</span><b id="valTreble">0 dB</b></label>
+            <input type="range" id="dspTreble" min="0" max="12" step="1" value="0">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. JUEGO RÍTMICO INTERACTIVO -->
+    <section class="view" id="v-game">
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="game-hud">
+          <span>Puntos: <b id="gScore">0</b></span>
+          <span>Combo: <b id="gCombo">0×</b></span>
+          <span>Récord: <b id="gBest">0</b></span>
+          <button class="btn main" id="gStartBtn" style="min-height:32px;padding:0 12px">▶ Jugar</button>
+        </div>
+        <div class="game-wrap">
+          <canvas id="gameCanvas"></canvas>
+        </div>
+        <div class="game-lanes">
+          <button class="lane-btn" data-lane="0" style="--lc:#00e5a0">BASS<small>Sub</small></button>
+          <button class="lane-btn" data-lane="1" style="--lc:#ffc857">SKANK<small>Guitar</small></button>
+          <button class="lane-btn" data-lane="2" style="--lc:#1e90ff">DUB<small>Snare</small></button>
+          <button class="lane-btn" data-lane="3" style="--lc:#ff5e7e">HI-HAT<small>Rim</small></button>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:8px;text-align:center">Toca los pads cuando las notas crucen la línea brillante al ritmo del Dub Reggae.</p>
+    </section>
+
+    <!-- 5. QR, ANALÍTICA Y USO INTERNO -->
+    <section class="view" id="v-qr">
+      <div class="card" style="text-align:center">
+        <h2 style="justify-content:center">Código QR de Acceso Directo</h2>
+        <p class="hint" style="margin-bottom:12px">Escanea para abrir el reproductor en modo protegido (solo escucha).</p>
+        <div class="qr-box">
+          <img id="qrImg" src="qr-code.png" alt="Código QR del reproductor" width="260" height="260"
+               onerror="this.onerror=null;this.src='https://edheller33.github.io/Reproductor/qr-code.png'">
+        </div>
+        <div class="row2" style="justify-content:center;margin-top:12px">
+          <button class="btn main" id="bCopyQrLink">Copiar enlace QR</button>
+          <button class="btn" id="bCopyDirectLink">Copiar enlace directo</button>
+        </div>
+      </div>
+
+      <!-- SECCIÓN DE USO INTERNO PROTEGIDA POR PIN -->
+      <div class="card" id="internalCard">
+        <h2>
+          <span>Panel de Uso Interno (Privado)</span>
+          <span class="pill" id="adminStatus">Bloqueado</span>
+        </h2>
+
+        <div id="adminLockScreen" class="admin-lock">
+          <p class="hint">Acceso exclusivo del administrador. Ingresa el PIN interno para editar diseño, carátulas, wallpapers y ver métricas detalladas.</p>
+          <input type="password" inputmode="numeric" maxlength="6" class="pin-input" id="pinInput" placeholder="••••">
+          <button class="btn main" id="btnUnlock">Desbloquear Panel Interno</button>
+        </div>
+
+        <div id="adminContent" class="oculto">
+          <!-- Contador de Visitas y Zonas -->
+          <h2 style="margin-top:4px">Contador de Visitas y Origen</h2>
+          <div class="stat-grid">
+            <div class="stat-item"><small>Visitas Totales</small><strong id="stTotal">0</strong></div>
+            <div class="stat-item"><small>Por Código QR</small><strong id="stQr">0</strong></div>
+            <div class="stat-item"><small>Por Enlace Directo</small><strong id="stLink">0</strong></div>
+            <div class="stat-item"><small>Zona / Región Detectada</small><strong id="stZone" style="font-size:0.85rem">—</strong></div>
+          </div>
+          <div id="zoneBreakdown" class="hint" style="margin-top:8px"></div>
+
+          <!-- Personalización de Colores -->
+          <h2 style="margin-top:16px">Personalización Visual (Uso Interno)</h2>
+          <div class="color-row">
+            <span>Color de Fondo Principal</span>
+            <input type="color" id="colBg" value="#050d14">
+          </div>
+          <div class="color-row">
+            <span>Color Botón Primario / Ondas</span>
+            <input type="color" id="colPrimary" value="#00e5a0">
+          </div>
+          <div class="color-row">
+            <span>Color Botón Secundario</span>
+            <input type="color" id="colSecondary" value="#1e90ff">
+          </div>
+
+          <!-- Estilo y Carga de Carátula -->
+          <h2 style="margin-top:16px">Carátula del Reproductor</h2>
+          <div class="row2" style="margin-top:0">
+            <button class="chip" data-cstyle="vinyl">Disco Vinilo</button>
+            <button class="chip" data-cstyle="glass">Cristal Moderno</button>
+            <button class="chip" data-cstyle="minimal">Compacto</button>
+            <button class="chip" data-cstyle="hidden">Ocultar</button>
+          </div>
+          <div class="row2">
+            <button class="btn" id="btnPresetCover">Cambiar Carátula Predefinida</button>
+            <button class="btn" id="btnUploadCover">Subir Imagen Carátula</button>
+          </div>
+
+          <!-- Wallpaper -->
+          <h2 style="margin-top:16px">Fondo de Pantalla (Wallpaper)</h2>
+          <div class="row2" style="margin-top:0">
+            <button class="btn" id="btnUploadWp">Subir Wallpaper (JPG/PNG/WEBP/SVG)</button>
+            <button class="btn" id="btnClearWp">Quitar Wallpaper</button>
+          </div>
+
+          <!-- Seguridad y PIN -->
+          <div class="row2" style="margin-top:16px">
+            <button class="btn" id="btnChangePin">Cambiar PIN</button>
+            <button class="btn" id="btnLockAdmin">Bloquear Panel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AVISO LEGAL Y CLÁUSULA DE DERECHOS RESERVADOS -->
+      <div class="card legal" id="legalCard">
+        <details id="legalDetails">
+          <summary>Aviso Legal y Derechos Reservados</summary>
+          <div class="legal-body">
+            <h3>PRIMERA. TITULARIDAD</h3>
+            <p>Las composiciones musicales, letras, fonogramas, arreglos, carátulas, nombre, marca, logotipos, diseño y código fuente de este reproductor son propiedad de EAMR — Estratega de Activos Musicales Registrables (en lo sucesivo, “EAMR”), o se encuentran licenciados a su favor, y están protegidos en la medida en que resulten protegibles conforme a la Ley Federal del Derecho de Autor (LFDA), la Ley Federal de Protección a la Propiedad Industrial, las demás disposiciones aplicables de los Estados Unidos Mexicanos y los tratados internacionales de los que México es parte.</p>
+
+            <h3>SEGUNDA. USO PERMITIDO</h3>
+            <p>El acceso a este reproductor se concede únicamente para escucha personal y no comercial, mediante transmisión en línea (streaming). Dicho acceso no implica cesión, licencia ni autorización de derecho alguno sobre las obras.</p>
+
+            <h3>TERCERA. USOS PROHIBIDOS</h3>
+            <p>De conformidad con los artículos 24 y 27 de la LFDA, corresponde a los titulares de los derechos patrimoniales autorizar o prohibir la explotación de sus obras. En consecuencia, queda prohibido, sin autorización previa, expresa y por escrito de EAMR: descargar, grabar, capturar o extraer el flujo de audio; reproducir, copiar, distribuir o comunicar públicamente las obras; transformarlas, adaptarlas o sincronizarlas con obras audiovisuales; publicarlas en plataformas digitales o redes sociales; utilizarlas en establecimientos, eventos, campañas o cualquier actividad comercial; obtener de ellas un beneficio económico; y emplearlas para el entrenamiento de sistemas de inteligencia artificial.</p>
+
+            <h3>CUARTA. LICENCIAMIENTO COMERCIAL</h3>
+            <p>Cualquier uso comercial requiere un contrato de licencia por escrito celebrado con EAMR, en el que se precisen alcance, territorio, vigencia y contraprestación. Las solicitudes de licenciamiento pueden realizarse en edheller33.github.io/Music_dem.</p>
+
+            <h3>QUINTA. NATURALEZA DE LAS OBRAS</h3>
+            <p>Parte del catálogo se genera con asistencia de herramientas de inteligencia artificial, bajo los términos de licencia de la plataforma correspondiente y con dirección creativa de EAMR. Los derechos sobre dichas obras se ejercen en la medida en que la legislación aplicable los reconozca.</p>
+
+            <h3>SEXTA. CONSECUENCIAS DEL USO NO AUTORIZADO</h3>
+            <p>La reproducción, distribución o comercialización no autorizada de obras protegidas con fines de lucro directo o indirecto puede constituir una infracción en materia de comercio conforme al artículo 231 de la LFDA, sancionable por el Instituto Mexicano de la Propiedad Industrial (IMPI), sin perjuicio de las acciones civiles, penales y de reparación del daño que correspondan. EAMR se reserva el ejercicio de todas ellas.</p>
+
+            <h3>SÉPTIMA. LEY APLICABLE Y JURISDICCIÓN</h3>
+            <p>Este aviso se rige por las leyes de los Estados Unidos Mexicanos. Para su interpretación y cumplimiento, las partes se someten a las autoridades y tribunales competentes de Zapopan, Jalisco, México, renunciando a cualquier otro fuero que pudiera corresponderles.</p>
+
+            <p class="sello">© 2026 EAMR · Edgardo Romero<br>Todos los derechos reservados.</p>
+          </div>
+        </details>
+      </div>
+      <p class="hint" id="diagLine" style="margin:10px 4px 0;text-align:center">Diagnóstico de audio · reproduce una canción para medir el arranque.</p>
+    </section>
+  </main>
+
+  <!-- NAVEGACIÓN -->
+  <nav class="tabs">
+    <button class="on" data-v="player"><svg class="i"><use href="#i-wave"/></svg>Reproductor</button>
+    <button data-v="catalog"><svg class="i"><use href="#i-list"/></svg>Meses</button>
+    <button data-v="eq"><svg class="i"><use href="#i-eq"/></svg>Ecualizador</button>
+    <button data-v="game"><svg class="i"><use href="#i-game"/></svg>Juego</button>
+    <button data-v="qr"><svg class="i"><use href="#i-qr"/></svg>QR / Info</button>
+  </nav>
+</div>
+
+<input type="file" id="fileCover" accept="image/*" hidden>
+<input type="file" id="fileWp" accept="image/*,.webp,.svg,.png,.jpg,.jpeg" hidden>
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════════════════════
+   1. BLINDAJE ANTI-DESCARGA Y SEGURIDAD CLIENTE (PASEF SecEM)
+   ═══════════════════════════════════════════════════════════════ */
+document.addEventListener('keydown', e => {
+  if (
+    e.key === 'F12' ||
+    (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) ||
+    (e.ctrlKey && ['U', 'S'].includes(e.key.toUpperCase()))
+  ) {
+    e.preventDefault();
+    return false;
+  }
+});
+
+const $ = id => document.getElementById(id);
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+const fmt = s => (!isFinite(s) || s < 0) ? '0:00' : Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+
+const BASE = location.protocol.startsWith('http') ? '' : 'https://edheller33.github.io/Reproductor/';
+const PUBLIC_URL = location.protocol.startsWith('http')
+  ? location.href.split('?')[0].split('#')[0]
+  : 'https://edheller33.github.io/Reproductor/';
+
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('sp3_' + k); return v === null ? d : JSON.parse(v); } catch (_) { return d; } },
+  set(k, v) { try { localStorage.setItem('sp3_' + k, JSON.stringify(v)); } catch (_) {} }
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   2. CATÁLOGO MENSUAL AUTOMÁTICO (DICIEMBRE 2026 -> ENERO 2027...)
+   ═══════════════════════════════════════════════════════════════ */
+const MONTH_NAMES = [
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+];
+
+// Base de datos estática inicial + soporte dinámico para playlist.json en GitHub
+/* Géneros = carpetas dentro de /musica en GitHub.
+   Para un género nuevo: agrega una línea aquí y crea la carpeta musica/<slug>/ */
+const GENRES = {
+  'reggae':      'Reggae',
+  'rap_gangsta': 'Rap Gangsta',
+  'corridos':    'Corridos',
+  'banda':       'Banda',
+  'romanticas':  'Románticas',
+  'empresarial': 'Empresarial'
+};
+let activeGenre = 'all';
+
+const CATALOG_DB = {
+  '2026-12': {
+    label: 'Diciembre 2026',
+    genre: 'Reggae de Conciencia',
+    tracks: [
+      { id: 'dec26-1', title: 'Calle y Humo', file: 'calle_y_humo.mp3', artist: 'Reggae de Conciencia', genre: 'Reggae de Conciencia', folder: 'reggae', src: 'calle_y_humo.mp3' },
+      { id: 'dec26-2', title: 'Chant Down The Wicked Wall', file: 'chant_down_the_wicked_wall.mp3', artist: 'Reggae de Conciencia', genre: 'Reggae de Conciencia', folder: 'reggae', src: 'chant_down_the_wicked_wall.mp3' },
+      { id: 'dec26-3', title: 'Fácil Juzgar', file: 'facil_juzgar.mp3', artist: 'Reggae de Conciencia', genre: 'Reggae de Conciencia', folder: 'reggae', src: 'facil_juzgar.mp3' },
+      { id: 'dec26-4', title: 'Gold In The Smoke', file: 'gold_in_the_smoke.mp3', artist: 'Reggae de Conciencia', genre: 'Reggae de Conciencia', folder: 'reggae', src: 'gold_in_the_smoke.mp3' },
+      { id: 'dec26-5', title: 'Máscaras de Humo', file: 'mascaras_de_humo.mp3', artist: 'Reggae de Conciencia', genre: 'Reggae de Conciencia', folder: 'reggae', src: 'mascaras_de_humo.mp3' }
+    ]
+  }
+  // Al llegar el 1 de Enero de 2027 ('2027-01'), como no tiene pistas cargadas aún,
+  // el sistema creará automáticamente la sección "Enero 2027" vacía hasta que subas el listado.
+};
+
+function getCurrentMonthKey() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
+
+function formatMonthKey(key) {
+  const [y, m] = key.split('-');
+  return `${MONTH_NAMES[parseInt(m, 10) - 1]} ${y}`;
+}
+
+function generateAvailableMonths() {
+  const keys = new Set(Object.keys(CATALOG_DB));
+  const currentKey = getCurrentMonthKey();
+  keys.add(currentKey);
+  // Asegurar navegación entre meses anteriores y el mes actual
+  keys.add('2026-11');
+  keys.add('2026-12');
+  keys.add('2027-01');
+  return Array.from(keys).sort();
+}
+
+let activeMonthKey = getCurrentMonthKey();
+
+async function syncExternalCatalog() {
+  try {
+    const res = await fetch('playlist.json?t=' + Date.now(), { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && typeof data === 'object') {
+        Object.keys(data).forEach(k => {
+          if (data[k] && Array.isArray(data[k].tracks)) {
+            CATALOG_DB[k] = data[k];
+          }
+        });
+      }
+    }
+  } catch (_) {}
+}
+
+/* Escaneo automático de carpetas: lee /musica/<género>/ en GitHub y agrega
+   cada .mp3 al mes actual. Ya no hay que escribir las canciones en el código. */
+async function syncFolders() {
+  const host = location.hostname;
+  const owner = host.endsWith('github.io') ? host.split('.')[0] : 'Edheller33';
+  const repo = host.endsWith('github.io') ? (location.pathname.split('/')[1] || 'Reproductor') : 'Reproductor';
+  const monthKey = '2026-12';
+  const cache = LS.get('folders', { t: 0, data: {} });
+  const fresh = Date.now() - cache.t < 5 * 60 * 1000;
+  const data = fresh ? cache.data : {};
+  if (!fresh) {
+    await Promise.all(Object.keys(GENRES).map(async slug => {
+      try {
+        const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/musica/${slug}`);
+        if (!r.ok) return;
+        const list = await r.json();
+        data[slug] = list.filter(f => /\.mp3$/i.test(f.name)).map(f => f.name);
+      } catch (_) {}
+    }));
+    if (Object.keys(data).length) LS.set('folders', { t: Date.now(), data });
+    else Object.assign(data, cache.data);
+  }
+  if (!CATALOG_DB[monthKey]) CATALOG_DB[monthKey] = { label: formatMonthKey(monthKey), tracks: [] };
+  const tracks = CATALOG_DB[monthKey].tracks;
+  Object.keys(data).forEach(slug => {
+    data[slug].sort((a, b) => a.localeCompare(b, 'es')).forEach((name, i) => {
+      if (tracks.some(t => t.file === name && t.folder === slug)) return;
+      tracks.push({
+        id: `${slug}-${i + 1}`,
+        title: name.replace(/\.mp3$/i, '').replace(/_/g, ' '),
+        file: name,
+        artist: GENRES[slug],
+        genre: GENRES[slug],
+        folder: slug
+      });
+    });
+  });
+  // Ruta confirmada: evita probar rutas inexistentes (cada intento fallido suma retraso)
+  tracks.forEach(t => {
+    const list = t.folder && data[t.folder];
+    if (list) t.src = list.includes(t.file) ? 'musica/' + t.folder + '/' + t.file : t.file;
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   3. CONFIGURACIÓN VISUAL, CARÁTULAS Y TELEMETRÍA INTERNA
+   ═══════════════════════════════════════════════════════════════ */
+const DEFAULT_COVERS = [
+  // Carátula 1: León Dub / Reggae Abstracto SVG
+  "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><radialGradient id="g1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#00e5a0"/><stop offset="55%" stop-color="#0a2e36"/><stop offset="100%" stop-color="#050d14"/></radialGradient></defs><rect width="300" height="300" fill="url(#g1)"/><circle cx="150" cy="150" r="110" fill="none" stroke="#ffc857" stroke-width="3" stroke-dasharray="12 6"/><circle cx="150" cy="150" r="75" fill="none" stroke="#ff5e7e" stroke-width="2"/><path d="M90 175 Q150 95 210 175 T270 175" fill="none" stroke="#00e5a0" stroke-width="5"/><text x="150" y="158" fill="#ffffff" font-family="sans-serif" font-size="22" font-weight="bold" text-anchor="middle" letter-spacing="3">DUB ROOTS</text></svg>`),
+  // Carátula 2: Ondas Rasta Futuristas
+  "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#07131c"/><rect x="0" y="95" width="300" height="35" fill="#00e5a0" opacity="0.75"/><rect x="0" y="132" width="300" height="35" fill="#ffc857" opacity="0.85"/><rect x="0" y="169" width="300" height="35" fill="#ff5e7e" opacity="0.75"/><circle cx="150" cy="150" r="64" fill="#050d14" stroke="#fff" stroke-width="2"/><text x="150" y="155" fill="#00e5a0" font-family="sans-serif" font-size="16" font-weight="bold" text-anchor="middle">SONIC DUB</text></svg>`),
+  // Carátula 3: Humo y Conciencia
+  "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e90ff"/><stop offset="100%" stop-color="#050d14"/></linearGradient></defs><rect width="300" height="300" fill="url(#g3)"/><circle cx="150" cy="150" r="95" fill="none" stroke="#00e5a0" stroke-width="4"/><circle cx="150" cy="150" r="45" fill="#00e5a0" opacity="0.25"/><text x="150" y="156" fill="#e6f7ff" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle">CONCIENCIA</text></svg>`)
+];
+
+const stateCfg = Object.assign({
+  bgBase: '#050d14',
+  btnPrimary: '#00e5a0',
+  btnSecondary: '#1e90ff',
+  coverStyle: 'vinyl',
+  coverIndex: 0,
+  customCover: '',
+  wallpaper: '',
+  pin: '1981',
+  vol: 0.9,
+  shuffle: false,
+  repeat: 0,
+  speed: 1,
+  vizMode: 0,
+  eq: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  bass: 0,
+  treble: 0
+}, LS.get('config', {}));
+
+const saveConfig = () => LS.set('config', stateCfg);
+
+function applyTheme() {
+  const r = document.documentElement.style;
+  r.setProperty('--bg-base', stateCfg.bgBase);
+  r.setProperty('--btn-primary', stateCfg.btnPrimary);
+  r.setProperty('--btn-secondary', stateCfg.btnSecondary);
+  $('colBg').value = stateCfg.bgBase;
+  $('colPrimary').value = stateCfg.btnPrimary;
+  $('colSecondary').value = stateCfg.btnSecondary;
+
+  const wp = $('wpLayer');
+  const wpVal = stateCfg.wallpaper || '';
+  if (wpVal !== applyTheme._wp) {
+    wp.style.backgroundImage = wpVal ? `url("${wpVal}")` : 'none';
+    applyTheme._wp = wpVal;
+  }
+
+  const cw = $('coverWrap');
+  cw.className = 'cover-art-wrap style-' + stateCfg.coverStyle + (player.playing && stateCfg.coverStyle === 'vinyl' ? ' spinning' : '');
+  const coverVal = stateCfg.customCover || DEFAULT_COVERS[stateCfg.coverIndex % DEFAULT_COVERS.length];
+  if (coverVal !== applyTheme._cover) {   // reasignar el mismo src fuerza una nueva decodificación
+    $('coverImg').src = coverVal;
+    applyTheme._cover = coverVal;
+  }
+
+  document.querySelectorAll('[data-cstyle]').forEach(b => {
+    b.classList.toggle('on', b.dataset.cstyle === stateCfg.coverStyle);
+  });
+}
+
+/* ── Contador de Visitas y Detección de Zona / Origen ── */
+function trackVisit() {
+  const params = new URLSearchParams(location.search);
+  const src = params.get('src') === 'qr' ? 'qr' : 'link';
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Zona Desconocida';
+  const lang = navigator.language || 'es';
+  const zoneLabel = `${tz.replace('_', ' ')} (${lang})`;
+
+  const stats = LS.get('analytics', { total: 0, qr: 0, link: 0, zones: {} });
+  if (!sessionStorage.getItem('sp3_counted')) {
+    stats.total++;
+    stats[src]++;
+    stats.zones[zoneLabel] = (stats.zones[zoneLabel] || 0) + 1;
+    LS.set('analytics', stats);
+    sessionStorage.setItem('sp3_counted', '1');
+  }
+
+  $('stTotal').textContent = stats.total;
+  $('stQr').textContent = stats.qr;
+  $('stLink').textContent = stats.link;
+  $('stZone').textContent = zoneLabel;
+
+  const entries = Object.entries(stats.zones).sort((a, b) => b[1] - a[1]);
+  $('zoneBreakdown').innerHTML = '<b>Historial por Zonas:</b> ' + entries.map(([z, c]) => `${z}: ${c}`).join(' · ');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   4. MOTOR DE AUDIO BLINDADO (BLOB VOLÁTIL + EQ 10 BANDAS + DSP)
+   ═══════════════════════════════════════════════════════════════ */
+const audio = new Audio();
+audio.crossOrigin = 'anonymous';
+audio.preload = 'auto';
+audio.volume = stateCfg.vol;
+
+const EQ_FREQS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+const EQ_LABELS = ['31', '62', '125', '250', '500', '1K', '2K', '4K', '8K', '16K'];
+const EQ_PRESETS = {
+  'Plano': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  'Reggae Dub': [7, 6, 4, 1, -1, 0, 2, 3, 4, 4],
+  'Roots Bass': [8, 7, 5, 2, 0, -1, 1, 2, 3, 2],
+  'Conciencia Vocal': [-2, -1, 0, 2, 4, 5, 4, 3, 2, 1],
+  'Sound System': [9, 8, 5, 0, -2, 0, 3, 5, 6, 5]
+};
+
+const DSP = {
+  ctx: null,
+  analyser: null,
+  filters: [],
+  bassFilter: null,
+  trebleFilter: null,
+  synthBus: null,
+
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AC();
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 512;
+      this.analyser.smoothingTimeConstant = 0.82;
+
+      const src = this.ctx.createMediaElementSource(audio);
+
+      // 10 bandas gráficas
+      this.filters = EQ_FREQS.map((freq, idx) => {
+        const f = this.ctx.createBiquadFilter();
+        f.type = idx === 0 ? 'lowshelf' : (idx === EQ_FREQS.length - 1 ? 'highshelf' : 'peaking');
+        f.frequency.value = freq;
+        f.Q.value = 1.4;
+        f.gain.value = stateCfg.eq[idx] || 0;
+        return f;
+      });
+
+      // Bass & Treble dedicados
+      this.bassFilter = this.ctx.createBiquadFilter();
+      this.bassFilter.type = 'lowshelf';
+      this.bassFilter.frequency.value = 90;
+      this.bassFilter.gain.value = stateCfg.bass;
+
+      this.trebleFilter = this.ctx.createBiquadFilter();
+      this.trebleFilter.type = 'highshelf';
+      this.trebleFilter.frequency.value = 7500;
+      this.trebleFilter.gain.value = stateCfg.treble;
+
+      // Encadenamiento
+      let node = src;
+      this.filters.forEach(f => { node.connect(f); node = f; });
+      node.connect(this.bassFilter);
+      this.bassFilter.connect(this.trebleFilter);
+      this.trebleFilter.connect(this.analyser);
+
+      // Bus para el juego musical
+      this.synthBus = this.ctx.createGain();
+      this.synthBus.gain.value = 0.7;
+      this.synthBus.connect(this.analyser);
+
+      this.analyser.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  }
+};
+
+/* Rutas posibles del mp3 (la confirmada primero; carpeta de género; raíz como respaldo).
+   Se reproduce por STREAMING DIRECTO: el navegador empieza a sonar con los primeros
+   KB, sin descargar el archivo completo antes (causa del retraso de +4 s). */
+const srcKey = t => (t.folder || '') + '/' + t.file;
+const encPath = p => BASE + p.split('/').map(encodeURIComponent).join('/');
+function trackSources(track) {
+  const list = [];
+  const memo = LS.get('srcmap', {})[srcKey(track)];   // ruta que ya funcionó antes
+  if (memo) list.push(memo);
+  if (track.src) list.push(track.src);
+  if (track.folder) list.push('musica/' + track.folder + '/' + track.file);
+  list.push('musica/' + track.file, track.file);
+  return [...new Set(list)];
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   5. LÓGICA DEL REPRODUCTOR Y LISTA MENSUAL
+   ═══════════════════════════════════════════════════════════════ */
+const player = {
+  tracks: [],
+  index: -1,
+  playing: false,
+  state: 'idle',
+  wantPlay: false,
+  sleepTimer: null
+};
+
+const VIZ_MODES = ['Ondas Táctiles', 'Ice Spectrum (Poweramp)', 'Barras Peak', 'Osciloscopio Dub', 'Partículas'];
+const SPEEDS = [0.85, 1, 1.15, 1.25];
+const SLEEPS = [0, 15, 30, 45];
+let speedIdx = 1, sleepIdx = 0;
+
+function renderGenreBar(monthTracks) {
+  const bar = $('genreBar');
+  const slugs = [...new Set(monthTracks.map(t => t.folder).filter(Boolean))];
+  if (activeGenre !== 'all' && !slugs.includes(activeGenre)) activeGenre = 'all';
+  if (slugs.length < 2) { bar.innerHTML = ''; return; }
+  const chip = (id, name) => `<button class="chip ${id === activeGenre ? 'on' : ''}" data-g="${id}">${name}</button>`;
+  bar.innerHTML = chip('all', 'Todos') + slugs.map(g => chip(g, GENRES[g] || g)).join('');
+}
+
+function renderMonthUI() {
+  const months = generateAvailableMonths();
+  const sel = $('mSelect');
+  sel.innerHTML = months.map(k => `<option value="${k}" ${k === activeMonthKey ? 'selected' : ''}>${formatMonthKey(k)}</option>`).join('');
+
+  const data = CATALOG_DB[activeMonthKey];
+  const label = formatMonthKey(activeMonthKey);
+  $('catHeading').textContent = `Canciones del mes: ${label}`;
+  $('quickMonthTitle').textContent = `Mes: ${label}`;
+
+  const monthTracks = data ? data.tracks : [];
+  renderGenreBar(monthTracks);
+  const tracks = activeGenre === 'all' ? monthTracks : monthTracks.filter(t => t.folder === activeGenre);
+  player.tracks = tracks;
+
+  const buildRows = (container) => {
+    if (!tracks.length) {
+      container.innerHTML = `
+        <div class="empty-month">
+          <p style="font-weight:600;color:var(--text-main);margin-bottom:4px">Sección de ${label} vacía</p>
+          <p class="hint">Aún no se han subido canciones para este mes en GitHub. Sube el listado y actualiza la página.</p>
+        </div>`;
+      return;
+    }
+    container.innerHTML = tracks.map((t, i) => {
+      const isAct = i === player.index;
+      return `
+        <div class="tr ${isAct ? 'act' : ''}" data-idx="${i}">
+          <div class="n">${isAct ? `<div class="eq-bars ${player.playing ? '' : 'pausa'}"><i></i><i></i><i></i></div>` : (i + 1)}</div>
+          <div class="inf">
+            <div class="ti">${t.title}</div>
+            <div class="ar">${t.genre} · <span class="rdy">${heads.has(srcKey(t)) ? '⚡ Lista' : 'Streaming Protegido'}</span></div>
+          </div>
+          <svg class="i" style="width:18px;height:18px;color:var(--btn-primary)"><use href="#i-${isAct && player.playing ? 'pause' : 'play'}"/></svg>
+        </div>`;
+    }).join('');
+  };
+
+  buildRows($('catalogList'));
+  buildRows($('quickList'));
+  pumpHeads();
+}
+
+/* ── ARRANQUE INSTANTÁNEO ──
+   Antes de que se toque Play se guardan en memoria los primeros ~10 s de cada
+   canción visible. Al tocar, esos bytes se entregan al <audio> por MediaSource
+   y el resto del archivo se descarga mientras ya está sonando. */
+const HEAD_BYTES = 256 * 1024;
+const MSE_OK = !!window.MediaSource && MediaSource.isTypeSupported('audio/mpeg');
+const heads = new Map();          // srcKey → { buf, total, raw }
+const headJobs = new Map();       // srcKey → AbortController
+const headFailed = new Set();
+let restCtrl = null;              // descarga del resto de la canción en curso
+let curObjUrl = null, usedHead = false;
+
+const saveDataOn = () => {
+  const c = navigator.connection;
+  return !!(c && (c.saveData || /2g/.test(c.effectiveType || '')));
+};
+/* Mientras la canción elegida aún no suena, no se le quita ancho de banda */
+const headsPaused = () => player.wantPlay && (player.state === 'loading' || player.state === 'buffering');
+
+async function fetchHead(t) {
+  const key = srcKey(t), ctrl = new AbortController();
+  headJobs.set(key, ctrl);
+  try {
+    for (const raw of trackSources(t)) {
+      const res = await fetch(encPath(raw), { headers: { Range: `bytes=0-${HEAD_BYTES - 1}` }, signal: ctrl.signal, priority: 'low' });
+      if (res.status !== 206 && res.status !== 200) continue;
+      if (res.status === 200) { ctrl.abort(); break; }        // sin soporte de rangos: streaming normal
+      const total = +((res.headers.get('Content-Range') || '').split('/')[1] || 0);
+      const buf = await res.arrayBuffer();
+      if (total) { heads.set(key, { buf, total, raw }); markReady(); }
+      break;
+    }
+    if (!heads.has(key)) headFailed.add(key);
+  } catch (_) {
+    if (!ctrl.signal.aborted) headFailed.add(key);
+  } finally {
+    if (headJobs.get(key) === ctrl) headJobs.delete(key);
+    pumpHeads();
+  }
+}
+
+function pumpHeads() {
+  if (!MSE_OK || saveDataOn() || headsPaused()) return;
+  for (const t of player.tracks) {
+    if (headJobs.size >= 2) return;
+    const key = srcKey(t);
+    if (!heads.has(key) && !headJobs.has(key) && !headFailed.has(key)) fetchHead(t);
+  }
+}
+
+function abortHeads() {
+  headJobs.forEach(c => c.abort());
+  headJobs.clear();
+}
+
+function markReady() {
+  document.querySelectorAll('.tr').forEach(row => {
+    const t = player.tracks[+row.dataset.idx];
+    const el = row.querySelector('.rdy');
+    if (t && el) el.textContent = heads.has(srcKey(t)) ? '⚡ Lista' : 'Streaming Protegido';
+  });
+}
+
+/* Duración exacta desde la cabecera Xing/Info del MP3 (evita que la barra salte) */
+function mp3Duration(buf) {
+  const b = new Uint8Array(buf);
+  let o = 0;
+  if (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) o = 10 + ((b[6] << 21) | (b[7] << 14) | (b[8] << 7) | b[9]);
+  for (let i = o; i < Math.min(o + 4096, b.length - 16); i++) {
+    const s = String.fromCharCode(b[i], b[i + 1], b[i + 2], b[i + 3]);
+    if (s !== 'Xing' && s !== 'Info') continue;
+    if (!(b[i + 7] & 1)) return 0;
+    for (let j = i - 4; j >= Math.max(o, i - 40); j--) {
+      if (b[j] !== 0xFF || (b[j + 1] & 0xE0) !== 0xE0) continue;
+      const ver = (b[j + 1] >> 3) & 3, rate = [44100, 48000, 32000][(b[j + 2] >> 2) & 3];
+      if (!rate || ver === 1) return 0;
+      const frames = ((b[i + 8] << 24) | (b[i + 9] << 16) | (b[i + 10] << 8) | b[i + 11]) >>> 0;
+      return frames * (ver === 3 ? 1152 : 576) / (ver === 3 ? rate : rate / (ver === 2 ? 2 : 4));
+    }
+  }
+  return 0;
+}
+
+function stopStream() {
+  if (restCtrl) { restCtrl.abort(); restCtrl = null; }
+}
+
+/* Si MediaSource falla, se continúa en streaming normal desde el mismo segundo */
+function fallbackDirect(token) {
+  if (token !== loadToken) return;
+  const pos = audio.currentTime;
+  stopStream();
+  switching = true;
+  diag.via = 'streaming (respaldo)';
+  if (pos > 0) audio.addEventListener('loadedmetadata', () => { if (token === loadToken) audio.currentTime = pos; }, { once: true });
+  tryNextSource(token);
+}
+
+function playFromHead(head, token) {
+  const ms = new MediaSource();
+  const ctrl = restCtrl = new AbortController();
+  const alive = () => token === loadToken && !ctrl.signal.aborted;
+  ms.addEventListener('sourceopen', async () => {
+    if (!alive()) return;
+    try {
+      const sb = ms.addSourceBuffer('audio/mpeg');
+      const append = data => new Promise((ok, fail) => {
+        sb.addEventListener('updateend', ok, { once: true });
+        try { sb.appendBuffer(data); } catch (e) { fail(e); }
+      });
+      const dur = mp3Duration(head.buf);
+      if (dur) ms.duration = dur;
+      await append(head.buf);
+      let got = head.buf.byteLength, fails = 0;
+      while (alive() && got < head.total) {
+        try {
+          const res = await fetch(encPath(head.raw), { headers: { Range: `bytes=${got}-` }, signal: ctrl.signal });
+          if (res.status !== 206) throw new Error('rango ' + res.status);
+          if (+(res.headers.get('Content-Range') || '').split('/')[1] !== head.total) {
+            heads.delete(srcKey(curTrack()));                 // el archivo cambió en el repositorio
+            return fallbackDirect(token);
+          }
+          const reader = res.body.getReader();
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (!alive()) return;
+            await append(value);
+            got += value.byteLength;
+            fails = 0;
+          }
+        } catch (e) {
+          if (!alive()) return;
+          if (e.name === 'QuotaExceededError' || ++fails > 5) throw e;
+          await new Promise(r => setTimeout(r, 1000 * fails));   // corte de red: reintenta donde iba
+        }
+      }
+      if (alive() && ms.readyState === 'open') ms.endOfStream();
+    } catch (_) {
+      if (alive()) fallbackDirect(token);
+    }
+  }, { once: true });
+  return URL.createObjectURL(ms);
+}
+
+function planShuffle() {
+  const len = player.tracks.length, cur = player.tracks[player.index], p = player.plan;
+  if (p && cur && p.from === cur.id && player.tracks[p.idx] && player.tracks[p.idx].id === p.id) return p.idx;
+  let idx;
+  do { idx = Math.floor(Math.random() * len); } while (len > 1 && idx === player.index);
+  player.plan = { from: cur ? cur.id : null, idx, id: player.tracks[idx].id };
+  return idx;
+}
+
+/* Diagnóstico de arranque (se muestra en QR / Info) */
+const diag = { t0: 0, marks: {}, attempts: 0, via: 'streaming', active: false };
+['loadstart', 'loadedmetadata', 'canplay'].forEach(ev => audio.addEventListener(ev, () => {
+  if (diag.active && diag.marks[ev] === undefined) diag.marks[ev] = Math.round(performance.now() - diag.t0);
+}));
+function diagFinish() {
+  if (!diag.active) return;
+  diag.active = false;
+  const m = diag.marks, total = Math.round(performance.now() - diag.t0);
+  const el = $('diagLine');
+  if (el) el.textContent = `Diagnóstico de audio · arranque ${total} ms · inicio de descarga ${m.loadstart ?? '-'} ms · metadatos ${m.loadedmetadata ?? '-'} ms · listo ${m.canplay ?? '-'} ms · intentos ${diag.attempts} · origen ${diag.via}`;
+}
+
+let loadToken = 0;      // invalida cargas anteriores si el usuario cambia rápido de canción
+let srcQueue = [];      // rutas pendientes por probar para la canción actual
+let switching = false;  // true mientras se cambia de archivo (ignora 'pause' falsos)
+let stallTimer = null;
+
+const setStatus = t => { $('tArtist').textContent = t; };
+const curTrack = () => player.tracks[player.index];
+
+function resetProgressUI() {
+  $('fill').style.width = '0%';
+  $('knob').style.left = '0%';
+  $('tNow').textContent = '0:00';
+  $('tDur').textContent = '0:00';
+}
+
+function loadTrack(idx, autoPlay = true) {
+  if (idx < 0 || idx >= player.tracks.length) return;
+  const token = ++loadToken;
+  player.index = idx;
+  player.state = 'loading';
+  player.wantPlay = autoPlay;
+  const track = player.tracks[idx];
+  $('tTitle').textContent = track.title;
+  $('tGenre').textContent = track.genre;
+  setStatus('Cargando…');
+  resetProgressUI();
+  clearTimeout(stallTimer);
+  srcQueue = trackSources(track);
+  switching = true;
+  usedHead = false;
+  stopStream();
+  diag.t0 = performance.now(); diag.marks = {}; diag.attempts = 0; diag.via = 'streaming'; diag.active = true;
+  if (!heads.has(srcKey(track))) abortHeads();   // canción aún sin precarga: toda la red para ella
+  tryNextSource(token);
+  renderMonthUI();
+}
+
+function tryNextSource(token) {
+  if (token !== loadToken) return;
+  const track = curTrack();
+  const head = heads.get(srcKey(track));
+  if (!usedHead && head) {
+    usedHead = true;
+    diag.attempts++; diag.via = 'precarga';
+    player.curRaw = head.raw;
+    setSource(playFromHead(head, token), true);
+    return;
+  }
+  const url = srcQueue.shift();
+  if (!url) {
+    switching = false;
+    player.state = 'error';
+    player.playing = false;
+    player.wantPlay = false;
+    setStatus('Archivo pendiente en repositorio (/musica/' + (track.folder ? track.folder + '/' : '') + track.file + ')');
+    toast('No se encontró "' + track.file + '" en /musica/' + (track.folder || ''));
+    updatePlayState();
+    return;
+  }
+  diag.attempts++;
+  player.curRaw = url;
+  setSource(encPath(url), false);
+}
+
+function setSource(src, isObjUrl) {
+  const old = curObjUrl;
+  curObjUrl = isObjUrl ? src : null;
+  audio.src = src;
+  if (old) URL.revokeObjectURL(old);
+  audio.playbackRate = stateCfg.speed;
+  if (player.wantPlay) tryPlay();
+}
+
+function tryPlay() {
+  DSP.init();
+  const p = audio.play();
+  if (p && p.catch) p.catch(err => {
+    if (err && err.name === 'NotAllowedError') {
+      player.wantPlay = false;
+      player.playing = false;
+      player.state = 'paused';
+      toast('Toca Play para iniciar el audio');
+      updatePlayState();
+    }
+    // AbortError / NotSupportedError: llegan al cambiar de archivo; los maneja el evento 'error'
+  });
+}
+
+function playAudio() {
+  if (!player.tracks.length) {
+    toast('No hay canciones cargadas en este mes');
+    return;
+  }
+  if (player.index < 0 || player.index >= player.tracks.length) {
+    loadTrack(0, true);
+    return;
+  }
+  player.wantPlay = true;
+  if (!audio.getAttribute('src') || player.state === 'error') {
+    loadTrack(player.index, true);
+    return;
+  }
+  tryPlay();
+}
+
+function pauseAudio() {
+  player.wantPlay = false;
+  audio.pause();
+  player.playing = false;
+  if (player.state !== 'error') player.state = 'paused';
+  clearTimeout(stallTimer);
+  updatePlayState();
+}
+
+function updatePlayState() {
+  $('icPlay').innerHTML = `<use href="#i-${player.playing ? 'pause' : 'play'}"/>`;
+  $('coverWrap').classList.toggle('spinning', player.playing && stateCfg.coverStyle === 'vinyl');
+  renderMonthUI();
+}
+
+/* ── Estados de reproducción sincronizados con el elemento <audio> ──
+   idle → loading → buffering ⇄ playing ⇄ paused → (ended → siguiente) / error */
+audio.addEventListener('play', () => {
+  player.playing = true;
+  if (player.state !== 'playing') player.state = audio.readyState >= 3 ? 'playing' : 'loading';
+  updatePlayState();
+});
+audio.addEventListener('playing', () => {
+  switching = false;
+  clearTimeout(stallTimer);
+  diagFinish();
+  player.playing = true;
+  player.state = 'playing';
+  const t = curTrack();
+  if (t) {
+    setStatus(`${t.artist} · Solo Escucha`);
+    if (player.curRaw) { const m = LS.get('srcmap', {}); if (m[srcKey(t)] !== player.curRaw) { m[srcKey(t)] = player.curRaw; LS.set('srcmap', m); } }
+  }
+  updatePlayState();
+  pumpHeads();
+  if ('mediaSession' in navigator && t) {
+    try { navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: 'Sonic Player' }); } catch (_) {}
+  }
+});
+audio.addEventListener('pause', () => {
+  if (switching || audio.ended) return;
+  player.playing = false;
+  player.wantPlay = false;
+  if (player.state !== 'error') player.state = 'paused';
+  clearTimeout(stallTimer);
+  updatePlayState();
+});
+['waiting', 'stalled'].forEach(ev => audio.addEventListener(ev, () => {
+  if (audio.paused || player.state === 'error') return;
+  player.state = 'buffering';
+  setStatus('Almacenando…');
+  clearTimeout(stallTimer);
+  stallTimer = setTimeout(() => { if (player.state === 'buffering') toast('Conexión lenta, sigue cargando…'); }, 8000);
+}));
+audio.addEventListener('error', () => {
+  if (!audio.getAttribute('src')) return;
+  tryNextSource(loadToken); // prueba la siguiente ruta; si no hay más, marca 'error'
+});
+if ('mediaSession' in navigator) {
+  try {
+    navigator.mediaSession.setActionHandler('play', playAudio);
+    navigator.mediaSession.setActionHandler('pause', pauseAudio);
+    navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack(false));
+    navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
+  } catch (_) {}
+}
+
+function nextTrack(auto = false) {
+  if (!player.tracks.length) return;
+  if (auto && stateCfg.repeat === 2) {
+    audio.currentTime = 0;
+    playAudio();
+    return;
+  }
+  let nextIdx = stateCfg.shuffle
+    ? planShuffle()
+    : player.index + 1;
+  if (nextIdx >= player.tracks.length) {
+    if (auto && stateCfg.repeat === 0) {
+      pauseAudio();
+      audio.currentTime = 0;
+      return;
+    }
+    nextIdx = 0;
+  }
+  loadTrack(nextIdx, true);
+}
+
+function prevTrack() {
+  if (!player.tracks.length) return;
+  if (audio.currentTime > 3) {
+    audio.currentTime = 0;
+    return;
+  }
+  const prevIdx = (player.index - 1 + player.tracks.length) % player.tracks.length;
+  loadTrack(prevIdx, true);
+}
+
+audio.addEventListener('ended', () => nextTrack(true));
+audio.addEventListener('timeupdate', () => {
+  if (!audio.duration) return;
+  const pct = (audio.currentTime / audio.duration) * 100;
+  $('fill').style.width = pct + '%';
+  $('knob').style.left = pct + '%';
+  $('tNow').textContent = fmt(audio.currentTime);
+});
+audio.addEventListener('loadedmetadata', () => {
+  $('tDur').textContent = fmt(audio.duration);
+});
+
+// Barra táctil de progreso
+let seeking = false;
+function handleSeek(clientX) {
+  const rect = $('bar').getBoundingClientRect();
+  if (audio.duration) {
+    audio.currentTime = clamp((clientX - rect.left) / rect.width, 0, 1) * audio.duration;
+  }
+}
+$('bar').addEventListener('pointerdown', e => { seeking = true; $('bar').setPointerCapture(e.pointerId); handleSeek(e.clientX); });
+$('bar').addEventListener('pointermove', e => { if (seeking) handleSeek(e.clientX); });
+['pointerup', 'pointercancel'].forEach(ev => $('bar').addEventListener(ev, () => seeking = false));
+
+$('bPlay').onclick = () => player.playing ? pauseAudio() : playAudio();
+$('bNext').onclick = () => nextTrack(false);
+$('bPrev').onclick = prevTrack;
+$('bShuf').onclick = () => {
+  stateCfg.shuffle = !stateCfg.shuffle;
+  $('bShuf').classList.toggle('on', stateCfg.shuffle);
+  saveConfig();
+};
+$('bRep').onclick = () => {
+  stateCfg.repeat = (stateCfg.repeat + 1) % 3;
+  $('bRep').classList.toggle('on', stateCfg.repeat > 0);
+  $('repBadge').textContent = stateCfg.repeat === 2 ? '1' : '';
+  saveConfig();
+};
+$('vol').oninput = e => { stateCfg.vol = +e.target.value; audio.volume = stateCfg.vol; saveConfig(); };
+$('bSpeed').onclick = () => {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  stateCfg.speed = SPEEDS[speedIdx];
+  audio.playbackRate = stateCfg.speed;
+  $('bSpeed').textContent = `Vel ${stateCfg.speed}×`;
+  saveConfig();
+};
+$('bSleep').onclick = () => {
+  sleepIdx = (sleepIdx + 1) % SLEEPS.length;
+  const mins = SLEEPS[sleepIdx];
+  clearTimeout(player.sleepTimer);
+  if (!mins) {
+    $('bSleep').textContent = 'Temporizador: Off';
+    $('bSleep').classList.remove('on');
+    return;
+  }
+  $('bSleep').textContent = `Dormir: ${mins}m`;
+  $('bSleep').classList.add('on');
+  player.sleepTimer = setTimeout(() => {
+    pauseAudio();
+    $('bSleep').textContent = 'Temporizador: Off';
+    $('bSleep').classList.remove('on');
+  }, mins * 60000);
+};
+$('bShareQr').onclick = () => go('qr');
+
+// Eventos de lista
+['catalogList', 'quickList'].forEach(id => {
+  $(id).addEventListener('click', e => {
+    const row = e.target.closest('.tr');
+    if (!row) return;
+    const idx = +row.dataset.idx;
+    if (idx === player.index) {
+      player.playing ? pauseAudio() : playAudio();
+    } else {
+      loadTrack(idx, true);
+    }
+  });
+});
+
+// Filtro por género
+$('genreBar').addEventListener('click', e => {
+  const b = e.target.closest('[data-g]');
+  if (!b) return;
+  activeGenre = b.dataset.g;
+  player.index = -1;
+  renderMonthUI();
+});
+
+// Navegación entre meses
+$('mSelect').onchange = e => {
+  activeMonthKey = e.target.value;
+  player.index = -1;
+  renderMonthUI();
+};
+$('mPrev').onclick = () => {
+  const months = generateAvailableMonths();
+  const idx = months.indexOf(activeMonthKey);
+  if (idx > 0) {
+    activeMonthKey = months[idx - 1];
+    player.index = -1;
+    renderMonthUI();
+  }
+};
+$('mNext').onclick = () => {
+  const months = generateAvailableMonths();
+  const idx = months.indexOf(activeMonthKey);
+  if (idx < months.length - 1) {
+    activeMonthKey = months[idx + 1];
+    player.index = -1;
+    renderMonthUI();
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   6. VISUALIZACIONES ESTILO POWERAMP + ONDAS TÁCTILES INTERACTIVAS
+   ═══════════════════════════════════════════════════════════════ */
+const canvas = $('wave');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0, ripples = [], touchPoint = null, freqData = null, timeData = null, peaks = new Array(48).fill(0);
+
+function resizeCanvas() {
+  W = canvas.clientWidth;
+  H = canvas.clientHeight;
+  if (!W) return;
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+function addRipple(x, y, force = 26) {
+  ripples.push({ x, y, t: performance.now(), force });
+  if (ripples.length > 16) ripples.shift();
+}
+
+canvas.addEventListener('pointerdown', e => {
+  const r = canvas.getBoundingClientRect();
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  touchPoint = { x, y };
+  addRipple(x, y, 34);
+  if (navigator.vibrate) navigator.vibrate(10);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!touchPoint) return;
+  const r = canvas.getBoundingClientRect();
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  if (Math.hypot(x - touchPoint.x, y - touchPoint.y) > 12) {
+    addRipple(x, y, 18);
+    touchPoint = { x, y };
+  }
+});
+['pointerup', 'pointercancel'].forEach(ev => canvas.addEventListener(ev, () => touchPoint = null));
+
+$('bVizMode').onclick = () => {
+  stateCfg.vizMode = (stateCfg.vizMode + 1) % VIZ_MODES.length;
+  $('bVizMode').textContent = VIZ_MODES[stateCfg.vizMode];
+  saveConfig();
+};
+$('bVizMode').textContent = VIZ_MODES[stateCfg.vizMode];
+
+function renderVisualizer(now) {
+  if (!W) resizeCanvas();
+  ctx.clearRect(0, 0, W, H);
+  const t = now * 0.002;
+  ripples = ripples.filter(r => now - r.t < 2200);
+
+  let energy = 0;
+  if (DSP.analyser) {
+    if (!freqData) {
+      freqData = new Uint8Array(DSP.analyser.frequencyBinCount);
+      timeData = new Uint8Array(DSP.analyser.frequencyBinCount);
+    }
+    DSP.analyser.getByteFrequencyData(freqData);
+    DSP.analyser.getByteTimeDomainData(timeData);
+    let sum = 0;
+    for (let i = 0; i < 32; i++) sum += freqData[i];
+    energy = sum / 32 / 255;
+  }
+
+  const c1 = stateCfg.btnPrimary;
+  const c2 = stateCfg.btnSecondary;
+  const mode = stateCfg.vizMode;
+
+  if (mode === 1) {
+    // ICE SPECTRUM (Estilo Poweramp V3 Reflejo Simétrico)
+    const bars = 56;
+    const bw = W / bars;
+    const midY = H * 0.56;
+    for (let i = 0; i < bars; i++) {
+      const val = freqData ? freqData[Math.floor(i * 1.8)] / 255 : (0.12 + 0.08 * Math.sin(t * 2 + i * 0.3));
+      const bh = Math.max(3, val * H * 0.44);
+      const x = i * bw + 1;
+      const grad = ctx.createLinearGradient(0, midY - bh, 0, midY + bh);
+      grad.addColorStop(0, c1);
+      grad.addColorStop(0.5, '#ffffff');
+      grad.addColorStop(1, c2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, midY - bh, bw - 2, bh);
+      ctx.globalAlpha = 0.35;
+      ctx.fillRect(x, midY + 2, bw - 2, bh * 0.65);
+      ctx.globalAlpha = 1;
+    }
+  } else if (mode === 2) {
+    // BARRAS CON RETENCIÓN DE PICOS (Peak Hold Poweramp)
+    const bars = 40;
+    const bw = W / bars;
+    for (let i = 0; i < bars; i++) {
+      const val = freqData ? freqData[i * 2] / 255 : (0.1 + 0.07 * Math.cos(t * 3 + i));
+      const bh = val * (H - 28);
+      if (bh > peaks[i]) peaks[i] = bh;
+      else peaks[i] = Math.max(0, peaks[i] - 1.4);
+
+      const x = i * bw + 2;
+      ctx.fillStyle = i % 2 === 0 ? c1 : c2;
+      ctx.fillRect(x, H - bh, bw - 4, bh);
+      ctx.fillStyle = '#ffc857';
+      ctx.fillRect(x, H - peaks[i] - 3, bw - 4, 2.5);
+    }
+  } else if (mode === 3) {
+    // OSCILOSCOPIO DUB
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = c1;
+    ctx.beginPath();
+    const slice = W / 128;
+    for (let i = 0; i < 128; i++) {
+      const v = timeData ? (timeData[i] / 128.0) - 1 : Math.sin(i * 0.15 + t * 4) * 0.15;
+      const y = H * 0.55 + v * (H * 0.38);
+      i === 0 ? ctx.moveTo(0, y) : ctx.lineTo(i * slice, y);
+    }
+    ctx.stroke();
+  } else if (mode === 4) {
+    // PARTÍCULAS REACTIVA AL GRAVE
+    for (let i = 0; i < 36; i++) {
+      const px = ((i * 73 + now * 0.04 * (1 + i % 3)) % W);
+      const py = H - ((now * 0.06 * (1 + i % 4) + i * 29) % H);
+      const rad = 2 + energy * 10 * ((i % 3) + 1);
+      ctx.fillStyle = i % 2 === 0 ? c1 : c2;
+      ctx.globalAlpha = 0.65;
+      ctx.beginPath();
+      ctx.arc(px, py, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  } else {
+    // MODO 0: ONDAS SONORAS EN MOVIMIENTO QUE DETECTAN EL TACTO
+    const ampBoost = 1 + energy * 3.4;
+    const calcWaveY = (x, phase) => {
+      let y = Math.sin(x * 0.02 + t * phase) * 14 * ampBoost +
+              Math.cos(x * 0.009 - t * 1.2) * 8 * ampBoost;
+      for (const r of ripples) {
+        const age = (now - r.t) / 1000;
+        const dist = Math.abs(x - r.x);
+        const env = Math.exp(-age * 1.8) * Math.exp(-Math.pow(dist / (65 + age * 150), 2));
+        y += r.force * env * Math.sin(dist * 0.06 - age * 12);
+      }
+      if (touchPoint) {
+        const dTouch = Math.abs(x - touchPoint.x);
+        y += 24 * Math.exp(-Math.pow(dTouch / 45, 2)) * Math.sin(t * 10);
+      }
+      return y;
+    };
+
+    [
+      { color: c1, width: 2.8, phase: 1.4, offset: 0 },
+      { color: c2, width: 2.0, phase: -1.1, offset: 8 },
+      { color: '#ffffff', width: 1.1, phase: 2.1, offset: -6 }
+    ].forEach(layer => {
+      ctx.strokeStyle = layer.color;
+      ctx.lineWidth = layer.width;
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 4) {
+        const y = H * 0.68 + layer.offset + calcWaveY(x, layer.phase);
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+  }
+
+  // Anillos de respuesta táctil visibles en todos los modos
+  ripples.forEach(r => {
+    const age = (now - r.t) / 1000;
+    ctx.strokeStyle = c1;
+    ctx.globalAlpha = Math.max(0, 0.75 * Math.exp(-age * 2));
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, age * 110, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+
+  requestAnimationFrame(renderVisualizer);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   7. ECUALIZADOR PROFESIONAL DE 10 BANDAS
+   ═══════════════════════════════════════════════════════════════ */
+function buildEqualizer() {
+  $('eqPresets').innerHTML = Object.keys(EQ_PRESETS).map(name =>
+    `<button class="chip" data-eqp="${name}">${name}</button>`
+  ).join('');
+
+  $('eqSliders').innerHTML = EQ_LABELS.map((lbl, i) => `
+    <div class="eq-band">
+      <output id="eqOut${i}">${stateCfg.eq[i]}dB</output>
+      <input type="range" id="eqIn${i}" min="-12" max="12" step="1" value="${stateCfg.eq[i]}">
+      <span>${lbl}</span>
+    </div>
+  `).join('');
+
+  EQ_LABELS.forEach((_, i) => {
+    $('eqIn' + i).oninput = e => {
+      const val = +e.target.value;
+      stateCfg.eq[i] = val;
+      $('eqOut' + i).textContent = (val > 0 ? '+' : '') + val + 'dB';
+      if (DSP.filters[i]) DSP.filters[i].gain.value = val;
+      saveConfig();
+    };
+  });
+
+  $('eqPresets').onclick = e => {
+    const btn = e.target.closest('[data-eqp]');
+    if (!btn) return;
+    const vals = EQ_PRESETS[btn.dataset.eqp];
+    vals.forEach((v, i) => {
+      stateCfg.eq[i] = v;
+      $('eqIn' + i).value = v;
+      $('eqOut' + i).textContent = (v > 0 ? '+' : '') + v + 'dB';
+      if (DSP.filters[i]) DSP.filters[i].gain.value = v;
+    });
+    saveConfig();
+    toast('Preset aplicado: ' + btn.dataset.eqp);
+  };
+
+  $('eqReset').onclick = () => {
+    EQ_PRESETS['Plano'].forEach((v, i) => {
+      stateCfg.eq[i] = 0;
+      $('eqIn' + i).value = 0;
+      $('eqOut' + i).textContent = '0dB';
+      if (DSP.filters[i]) DSP.filters[i].gain.value = 0;
+    });
+    saveConfig();
+  };
+
+  $('dspBass').value = stateCfg.bass;
+  $('valBass').textContent = stateCfg.bass + ' dB';
+  $('dspBass').oninput = e => {
+    stateCfg.bass = +e.target.value;
+    $('valBass').textContent = stateCfg.bass + ' dB';
+    if (DSP.bassFilter) DSP.bassFilter.gain.value = stateCfg.bass;
+    saveConfig();
+  };
+
+  $('dspTreble').value = stateCfg.treble;
+  $('valTreble').textContent = stateCfg.treble + ' dB';
+  $('dspTreble').oninput = e => {
+    stateCfg.treble = +e.target.value;
+    $('valTreble').textContent = stateCfg.treble + ' dB';
+    if (DSP.trebleFilter) DSP.trebleFilter.gain.value = stateCfg.treble;
+    saveConfig();
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   8. JUEGO RÍTMICO INTERACTIVO "DUB RHYTHM DROP"
+   ═══════════════════════════════════════════════════════════════ */
+const game = {
+  running: false,
+  score: 0,
+  combo: 0,
+  best: LS.get('game_best', 0),
+  notes: [],
+  lastSpawn: 0
+};
+const LANE_COLORS = ['#00e5a0', '#ffc857', '#1e90ff', '#ff5e7e'];
+const LANE_FREQS = [65.41, 261.63, 196.00, 523.25]; // C2 Dub Bass, C4 Skank, G3 Snare, C5 Rim
+
+function playGameNote(lane) {
+  DSP.init();
+  const c = DSP.ctx;
+  const now = c.currentTime;
+  const osc = c.createOscillator();
+  const gain = c.createGain();
+  osc.type = lane === 0 ? 'sine' : (lane === 1 ? 'triangle' : 'square');
+  osc.frequency.setValueAtTime(LANE_FREQS[lane], now);
+  if (lane === 0) osc.frequency.exponentialRampToValueAtTime(42, now + 0.25);
+  gain.gain.setValueAtTime(0.28, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+  osc.connect(gain).connect(DSP.synthBus);
+  osc.start(now);
+  osc.stop(now + 0.28);
+}
+
+function gameLoop(now) {
+  if (!game.running) return;
+  const gc = $('gameCanvas');
+  const gctx = gc.getContext('2d');
+  const gw = gc.clientWidth, gh = gc.clientHeight;
+  if (gc.width !== gw * DPR) {
+    gc.width = gw * DPR;
+    gc.height = gh * DPR;
+  }
+  gctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  gctx.clearRect(0, 0, gw, gh);
+
+  const laneW = gw / 4;
+  const hitY = gh - 34;
+
+  // Carriles
+  for (let i = 0; i < 4; i++) {
+    gctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    gctx.strokeRect(i * laneW, 0, laneW, gh);
+  }
+
+  // Línea de impacto
+  gctx.fillStyle = 'rgba(0, 229, 160, 0.25)';
+  gctx.fillRect(0, hitY - 12, gw, 24);
+  gctx.strokeStyle = '#00e5a0';
+  gctx.lineWidth = 2;
+  gctx.beginPath();
+  gctx.moveTo(0, hitY);
+  gctx.lineTo(gw, hitY);
+  gctx.stroke();
+
+  // Generar notas
+  const interval = Math.max(320, 650 - game.score * 0.4);
+  if (now - game.lastSpawn > interval) {
+    game.notes.push({
+      lane: Math.floor(Math.random() * 4),
+      y: -20,
+      speed: 3.4 + Math.min(4, game.score / 400)
+    });
+    game.lastSpawn = now;
+  }
+
+  // Actualizar y dibujar notas
+  for (let i = game.notes.length - 1; i >= 0; i--) {
+    const n = game.notes[i];
+    n.y += n.speed;
+    const x = n.lane * laneW + 10;
+    gctx.fillStyle = LANE_COLORS[n.lane];
+    gctx.beginPath();
+    gctx.roundRect(x, n.y - 10, laneW - 20, 20, 8);
+    gctx.fill();
+
+    if (n.y > gh + 15) {
+      game.notes.splice(i, 1);
+      game.combo = 0;
+      $('gCombo').textContent = '0×';
+    }
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+$('gBest').textContent = game.best;
+$('gStartBtn').onclick = () => {
+  DSP.init();
+  game.running = !game.running;
+  if (game.running) {
+    game.score = 0;
+    game.combo = 0;
+    game.notes = [];
+    $('gScore').textContent = '0';
+    $('gCombo').textContent = '0×';
+    $('gStartBtn').textContent = '■ Detener';
+    requestAnimationFrame(gameLoop);
+  } else {
+    $('gStartBtn').textContent = '▶ Jugar';
+  }
+};
+
+document.querySelectorAll('.lane-btn').forEach(btn => {
+  btn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const lane = +btn.dataset.lane;
+    btn.classList.add('hit');
+    setTimeout(() => btn.classList.remove('hit'), 110);
+    playGameNote(lane);
+    if (navigator.vibrate) navigator.vibrate(12);
+
+    if (!game.running) return;
+    const hitY = $('gameCanvas').clientHeight - 34;
+    const idx = game.notes.findIndex(n => n.lane === lane && Math.abs(n.y - hitY) < 42);
+    if (idx >= 0) {
+      game.notes.splice(idx, 1);
+      game.combo++;
+      game.score += 10 * Math.min(4, 1 + Math.floor(game.combo / 5));
+      if (game.score > game.best) {
+        game.best = game.score;
+        LS.set('game_best', game.best);
+        $('gBest').textContent = game.best;
+      }
+      $('gScore').textContent = game.score;
+      $('gCombo').textContent = game.combo + '×';
+    } else {
+      game.combo = 0;
+      $('gCombo').textContent = '0×';
+    }
+  });
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   9. GENERADOR DE CÓDIGO QR OFFLINE + PANEL INTERNO PRIVADO
+   ═══════════════════════════════════════════════════════════════ */
+$('bCopyQrLink').onclick = async () => {
+  await navigator.clipboard.writeText(PUBLIC_URL);
+  toast('Enlace QR copiado al portapapeles');
+};
+
+$('bCopyDirectLink').onclick = async () => {
+  await navigator.clipboard.writeText(PUBLIC_URL + '?src=link');
+  toast('Enlace directo copiado');
+};
+
+// Acceso secreto al panel interno (5 toques en el logo SP o PIN en pestaña QR)
+let tapCount = 0, tapTimer = null;
+$('secretTap').onclick = () => {
+  tapCount++;
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(() => tapCount = 0, 1500);
+  if (tapCount >= 5) {
+    tapCount = 0;
+    go('qr');
+    $('pinInput').focus();
+    toast('Acceso interno detectado');
+  }
+};
+
+$('btnUnlock').onclick = () => {
+  if ($('pinInput').value === stateCfg.pin) {
+    $('adminLockScreen').classList.add('oculto');
+    $('adminContent').classList.remove('oculto');
+    $('adminStatus').textContent = 'Desbloqueado';
+    $('adminStatus').style.color = 'var(--btn-primary)';
+    $('pinInput').value = '';
+    toast('Panel interno activado');
+  } else {
+    toast('PIN incorrecto');
+  }
+};
+
+$('btnLockAdmin').onclick = () => {
+  $('adminLockScreen').classList.remove('oculto');
+  $('adminContent').classList.add('oculto');
+  $('adminStatus').textContent = 'Bloqueado';
+  $('adminStatus').style.color = '';
+};
+
+$('btnChangePin').onclick = () => {
+  const nuevo = prompt('Ingresa el nuevo PIN numérico (4 a 6 dígitos):');
+  if (nuevo && /^\d{4,6}$/.test(nuevo)) {
+    stateCfg.pin = nuevo;
+    saveConfig();
+    toast('PIN interno actualizado');
+  } else if (nuevo !== null) {
+    toast('El PIN debe tener entre 4 y 6 números');
+  }
+};
+
+// Edición de colores, carátula y wallpaper
+$('colBg').oninput = e => { stateCfg.bgBase = e.target.value; applyTheme(); saveConfig(); };
+$('colPrimary').oninput = e => { stateCfg.btnPrimary = e.target.value; applyTheme(); saveConfig(); };
+$('colSecondary').oninput = e => { stateCfg.btnSecondary = e.target.value; applyTheme(); saveConfig(); };
+
+document.querySelectorAll('[data-cstyle]').forEach(btn => {
+  btn.onclick = () => {
+    stateCfg.coverStyle = btn.dataset.cstyle;
+    applyTheme();
+    saveConfig();
+  };
+});
+
+$('btnPresetCover').onclick = () => {
+  stateCfg.customCover = '';
+  stateCfg.coverIndex = (stateCfg.coverIndex + 1) % DEFAULT_COVERS.length;
+  applyTheme();
+  saveConfig();
+  toast('Estilo de carátula actualizado');
+};
+
+$('btnUploadCover').onclick = () => $('fileCover').click();
+$('fileCover').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    stateCfg.customCover = reader.result;
+    applyTheme();
+    saveConfig();
+    toast('Carátula personalizada cargada');
+  };
+  reader.readAsDataURL(file);
+};
+
+$('btnUploadWp').onclick = () => $('fileWp').click();
+$('fileWp').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    stateCfg.wallpaper = reader.result;
+    applyTheme();
+    saveConfig();
+    toast('Wallpaper aplicado');
+  };
+  reader.readAsDataURL(file);
+};
+
+$('btnClearWp').onclick = () => {
+  stateCfg.wallpaper = '';
+  applyTheme();
+  saveConfig();
+  toast('Wallpaper eliminado');
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   10. NAVEGACIÓN Y SERVICE WORKER OFFLINE (SIN CACHEAR MP3)
+   ═══════════════════════════════════════════════════════════════ */
+function go(viewId) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + viewId));
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === viewId));
+  if (viewId === 'player') requestAnimationFrame(resizeCanvas);
+}
+
+document.querySelector('.tabs').onclick = e => {
+  const btn = e.target.closest('button');
+  if (btn) go(btn.dataset.v);
+};
+
+function setupPWA() {
+  const updateNet = () => {
+    const on = navigator.onLine;
+    $('pillRed').textContent = on ? 'en línea' : 'offline';
+    $('pillRed').classList.toggle('offline', !on);
+  };
+  window.addEventListener('online', updateNet);
+  window.addEventListener('offline', updateNet);
+  updateNet();
+
+  // Limpieza de Service Workers antiguos: uno viejo puede interceptar los .mp3 y retrasar el arranque
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      if (!regs.length) return;
+      regs.forEach(r => r.unregister());
+      if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
+      if (navigator.serviceWorker.controller && !sessionStorage.getItem('sp_swreset')) {
+        sessionStorage.setItem('sp_swreset', '1');
+        location.reload();
+      }
+    }).catch(() => {});
+  }
+}
+
+// Aviso legal: el enlace del reproductor abre la pestaña QR / Info con la cláusula desplegada
+$('lnkLegal').onclick = () => {
+  go('qr');
+  $('legalDetails').open = true;
+  $('legalCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+/* ARRANQUE */
+(async function boot() {
+  applyTheme();
+  trackVisit();
+  await syncExternalCatalog();
+  renderMonthUI();
+  await syncFolders();
+  renderMonthUI();
+  buildEqualizer();
+  setupPWA();
+  resizeCanvas();
+  requestAnimationFrame(renderVisualizer);
+})();
+</script>
+</body>
+</html>
